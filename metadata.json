@@ -1,0 +1,8 @@
+{
+  "name": "AIRE Ancient Baths New York · Tribeca",
+  "description": "Candlelit ancient thermal baths and luxury wellness sanctuary inside a restored 1883 textile factory at 88 Franklin Street, Tribeca, New York.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

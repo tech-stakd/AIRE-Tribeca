@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer profile and saved treatment wishlist.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "wishlistIds": { "type": "array" },
+        "remindersEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Treatment": {
+      "title": "Treatment",
+      "description": "Spa treatment or thermal bath experience offering.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Thermal Baths", "Massages", "Signature Rituals"] },
+        "durationMinutes": { "type": "integer" },
+        "priceUsd": { "type": "number" },
+        "priceNote": { "type": "string", "maxLength": 200 },
+        "isPricePublished": { "type": "boolean" },
+        "shortDescription": { "type": "string", "maxLength": 500 },
+        "fullDescription": { "type": "string", "maxLength": 2000 },
+        "active": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "category", "durationMinutes", "priceUsd", "active", "updatedAt"]
+    },
+    "Therapist": {
+      "title": "Therapist",
+      "description": "Optional therapist directory managed by sanctuary administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "specialty", "active", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Customer spa appointment with atomic booking_slot lock and status history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceCode": { "type": "string", "maxLength": 32, "pattern": "^AIRE-[A-Z0-9]{6}$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "treatmentId": { "type": "string", "maxLength": 128 },
+        "treatmentName": { "type": "string", "maxLength": 140 },
+        "therapistId": { "type": "string", "maxLength": 128 },
+        "therapistName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeSlot": { "type": "string", "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "slotId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guests": { "type": "integer" },
+        "totalPriceUsd": { "type": "number" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "customerPhone": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "checked_in", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "referenceCode",
+        "userId",
+        "treatmentId",
+        "treatmentName",
+        "therapistId",
+        "therapistName",
+        "date",
+        "timeSlot",
+        "slotId",
+        "guests",
+        "totalPriceUsd",
+        "customerName",
+        "customerEmail",
+        "customerPhone",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingSlot": {
+      "title": "BookingSlot",
+      "description": "Deterministic public availability lock preventing double bookings without exposing PII.",
+      "type": "object",
+      "properties": {
+        "slotId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeSlot": { "type": "string", "maxLength": 5, "pattern": "^\\d{2}:\\d{2}$" },
+        "resourceKey": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slotId", "appointmentId", "userId", "date", "timeSlot", "resourceKey", "createdAt"]
+    },
+    "AvailabilityBlock": {
+      "title": "AvailabilityBlock",
+      "description": "Admin-defined blackout dates or blocked time slots.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeSlot": { "type": "string", "maxLength": 10 },
+        "reason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "date", "reason", "createdAt"]
+    },
+    "GalleryAsset": {
+      "title": "GalleryAsset",
+      "description": "Sanctuary gallery photo managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "enum": ["Architecture", "Thermal Pools", "Rituals", "Suites"] },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "isVerifiedPhoto": { "type": "boolean" },
+        "order": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "imageUrl", "isVerifiedPhoto", "order", "updatedAt"]
+    },
+    "VerifiedReview": {
+      "title": "VerifiedReview",
+      "description": "Admin-verified guest review.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 100 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 1000 },
+        "visitDate": { "type": "string", "maxLength": 30 },
+        "source": { "type": "string", "maxLength": 60 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorName", "rating", "comment", "source", "published", "updatedAt"]
+    },
+    "GiftVoucher": {
+      "title": "GiftVoucher",
+      "description": "Gift voucher request issued by a signed-in customer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 32 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "treatmentId": { "type": "string", "maxLength": 128 },
+        "treatmentName": { "type": "string", "maxLength": 140 },
+        "amountUsd": { "type": "number" },
+        "guests": { "type": "integer" },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "personalMessage": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending_payment", "issued", "redeemed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "userId", "treatmentId", "treatmentName", "amountUsd", "guests", "recipientName", "recipientEmail", "senderName", "senderEmail", "status", "createdAt"]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "Customer enquiry submitted via Contact page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "FaqEntry": {
+      "title": "FaqEntry",
+      "description": "Editable sanctuary FAQ entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["Booking", "Thermal Baths", "Preparation", "Policies"] },
+        "question": { "type": "string", "maxLength": 240 },
+        "answer": { "type": "string", "maxLength": 1500 },
+        "order": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "question", "answer", "order", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable sanctuary profile, hours, and announcement settings.",
+      "type": "object",
+      "properties": {
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "weekdayHours": { "type": "string", "maxLength": 80 },
+        "weekendHours": { "type": "string", "maxLength": 80 },
+        "announcement": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone", "email", "weekdayHours", "weekendHours", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action audit record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorEmail", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private customer profile & wishlist isolated to owner and admins." },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Authorized admin UIDs." },
+    "/treatments/{treatmentId}": { "schema": { "$ref": "#/entities/Treatment" }, "description": "Published spa treatments & pricing." },
+    "/therapists/{therapistId}": { "schema": { "$ref": "#/entities/Therapist" }, "description": "Optional therapist directory." },
+    "/appointments/{appointmentId}": { "schema": { "$ref": "#/entities/Appointment" }, "description": "Customer appointments strictly scoped to owner and admins." },
+    "/booking_slots/{slotId}": { "schema": { "$ref": "#/entities/BookingSlot" }, "description": "Public non-PII slot locks guaranteeing zero double-booking." },
+    "/availability_blocks/{blockId}": { "schema": { "$ref": "#/entities/AvailabilityBlock" }, "description": "Admin blackout periods." },
+    "/gallery/{assetId}": { "schema": { "$ref": "#/entities/GalleryAsset" }, "description": "Curated gallery assets." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/VerifiedReview" }, "description": "Admin-moderated verified guest reviews." },
+    "/vouchers/{voucherId}": { "schema": { "$ref": "#/entities/GiftVoucher" }, "description": "Gift voucher records scoped to owner and admins." },
+    "/enquiries/{enquiryId}": { "schema": { "$ref": "#/entities/ContactEnquiry" }, "description": "Contact enquiries readable by admins." },
+    "/faqs/{faqId}": { "schema": { "$ref": "#/entities/FaqEntry" }, "description": "Editable sanctuary FAQs." },
+    "/site_settings/{settingId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Sanctuary contact and schedule settings." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Admin audit trail." }
+  }
+}
